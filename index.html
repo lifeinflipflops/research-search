@@ -12,6 +12,61 @@
     Example:
     https://cse.google.com/cse.js?cx=0123456789abcdef
   -->
+  
+<script>
+window.__gcse = window.__gcse || {};
+
+window.__gcse.searchCallbacks = {
+  web: {
+    ready: function(name, query, promos, results, resultsDiv) {
+      if (!results || !results.length) return false;
+
+      function addResult(result, promotion) {
+        let url;
+        try {
+          url = new URL(result.url);
+        } catch {
+          return;
+        }
+
+        if (!["https:", "http:"].includes(url.protocol)) return;
+
+        const row = document.createElement("div");
+        row.style.cssText =
+          "padding:18px 8px;border-bottom:1px solid #e5e7eb;";
+
+        const site = document.createElement("div");
+        site.textContent = (promotion ? "Featured · " : "") + url.hostname;
+        site.style.cssText =
+          "font-size:13px;color:#5f6368;margin-bottom:6px;";
+
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.textContent =
+          result.titleNoFormatting || result.title || url.hostname;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.style.cssText =
+          "font-size:20px;color:#1a0dab;line-height:1.4;";
+
+        const snippet = document.createElement("div");
+        snippet.textContent = result.contentNoFormatting ||
+          (result.content || "").replace(/<[^>]*>/g, "");
+        snippet.style.cssText =
+          "font-size:14px;color:#444;line-height:1.6;margin-top:6px;";
+
+        row.append(site, link, snippet);
+        resultsDiv.appendChild(row);
+      }
+
+      (promos || []).forEach(result => addResult(result, true));
+      results.forEach(result => addResult(result, false));
+
+      return true;
+    }
+  }
+};
+</script>
   <script async src="https://cse.google.com/cse.js?cx=63c8dfd719bdb445c">
 </script>
 <div class="gcse-search"></div>
